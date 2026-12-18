@@ -140,33 +140,6 @@ export interface ServerStatsResponse {
   playerDistribution: Array<{ bucket: string; servers: number }>;
 }
 
-export type HistoryRange = '6h' | '24h' | '7d';
-
-export interface HistoryBucketCount {
-  servers: number;
-  players: number;
-}
-
-export interface StatsHistoryPoint {
-  ts: number;
-  totalServers: number;
-  totalPlayers: number;
-  activeServers: number;
-  moddedServers: number;
-  dedicatedServers: number;
-  byRegion: Record<string, HistoryBucketCount>;
-  byPlatform: Record<string, HistoryBucketCount>;
-}
-
-export interface StatsHistoryResponse {
-  success: boolean;
-  range: HistoryRange;
-  sampleIntervalMs: number;
-  retentionDays: number;
-  pointCount: number;
-  points: StatsHistoryPoint[];
-}
-
 export interface ServerQueryParams {
   search?: string;
   searchType?: 'name' | 'tags' | 'host';

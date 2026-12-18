@@ -5,9 +5,8 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { HistoryRange, ServerListResponse } from '../shared/types.js';
+import type { ServerListResponse } from '../shared/types.js';
 import { KleiServerCache } from './kleiClient.js';
-import { HistoryStore } from './historyStore.js';
 import {
   createRateLimiter,
   filterServers,
@@ -42,14 +41,7 @@ const detailApiLimiter = createRateLimiter({
 
 app.use('/api', generalApiLimiter);
 
-const historyStore = new HistoryStore();
-historyStore.load();
-
-const cache = new KleiServerCache(CACHE_TTL_MS, DETAIL_CACHE_TTL_MS, {
-  onRefresh: (stats) => {
-    historyStore.record(stats);
-  },
-});
+const cache = new KleiServerCache(CACHE_TTL_MS, DETAIL_CACHE_TTL_MS);
 
 // Background periodic sync so queries are always instant
 cache.ensureFresh(true).catch((err) => {
@@ -151,19 +143,6 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
-// GET /api/stats/history - Historical global server & player trend
-app.get('/api/stats/history', (req, res) => {
-  const rawRange = String(req.query.range ?? '24h').trim();
-  if (rawRange !== '6h' && rawRange !== '24h' && rawRange !== '7d') {
-    res.status(400).json({
-      success: false,
-      error: '无效的 range 参数，可选值：6h、24h、7d',
-    });
-    return;
-  }
-  res.json(historyStore.query(rawRange as HistoryRange));
-});
-
 // Serve built frontend in production (supports both tsx dev and compiled dist-server/server/index.js)
 const candidateDistDirs = [
   path.resolve(__dirname, '../dist'),
@@ -188,7 +167,6 @@ function gracefulShutdown(signal: string) {
   shuttingDown = true;
   console.log(`[Shutdown] Received ${signal}, closing server...`);
   clearInterval(bgSyncTimer);
-  historyStore.compact();
 
   const forceExitTimer = setTimeout(() => {
     console.warn('[Shutdown] Force exiting after timeout');

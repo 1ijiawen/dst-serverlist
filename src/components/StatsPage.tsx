@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
-  Area,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  ComposedChart,
   Legend,
-  Line,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -16,11 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type {
-  HistoryRange,
-  ServerStatsResponse,
-  StatsHistoryResponse,
-} from '../../shared/types';
+import type { ServerStatsResponse } from '../../shared/types';
 import { formatTime } from '../utils/dstMeta';
 
 interface StatsPageProps {
@@ -61,52 +54,10 @@ const TOOLTIP_LABEL_STYLE = {
 
 const BAR_CURSOR = { fill: 'rgba(232, 190, 107, 0.09)' };
 
-const HISTORY_RANGES: Array<{ key: HistoryRange; label: string }> = [
-  { key: '6h', label: '6 小时' },
-  { key: '24h', label: '24 小时' },
-  { key: '7d', label: '7 天' },
-];
-
-function formatHistoryAxisTime(ts: number, range: HistoryRange): string {
-  const d = new Date(ts);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  if (range === '7d') {
-    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${hhmm}`;
-  }
-  return hhmm;
-}
-
-function formatHistoryTooltipTime(ts: number): string {
-  const d = new Date(ts);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
-}
-
 export const StatsPage: React.FC<StatsPageProps> = ({ onClickTag, onToast }) => {
   const [stats, setStats] = useState<ServerStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [historyRange, setHistoryRange] = useState<HistoryRange>('24h');
-  const [history, setHistory] = useState<StatsHistoryResponse | null>(null);
-  const [historyLoading, setHistoryLoading] = useState(true);
-
-  const loadHistory = async (range: HistoryRange) => {
-    setHistoryLoading(true);
-    try {
-      const r = await fetch(`/api/stats/history?range=${range}`);
-      const json = (await r.json()) as StatsHistoryResponse & { error?: string };
-      if (r.ok && json.success) {
-        setHistory(json);
-      }
-    } catch {
-      // Keep existing history if network blip occurs
-    } finally {
-      setHistoryLoading(false);
-    }
-  };
 
   const loadStats = async (force = false) => {
     setLoading(true);
@@ -128,10 +79,6 @@ export const StatsPage: React.FC<StatsPageProps> = ({ onClickTag, onToast }) => 
   useEffect(() => {
     loadStats(false);
   }, []);
-
-  useEffect(() => {
-    loadHistory(historyRange);
-  }, [historyRange]);
 
   if (loading && !stats) {
     return (
@@ -181,7 +128,6 @@ export const StatsPage: React.FC<StatsPageProps> = ({ onClickTag, onToast }) => 
           className="dst-btn dst-btn-sm"
           onClick={() => {
             loadStats(true);
-            loadHistory(historyRange);
             onToast('正在刷新全服统计快照...');
           }}
           disabled={loading}
@@ -234,137 +180,6 @@ export const StatsPage: React.FC<StatsPageProps> = ({ onClickTag, onToast }) => 
           </div>
           <div className="dst-kpi-sub">占全服 {pct(stats.pvpServers, stats.totalServers)}</div>
         </div>
-      </section>
-
-      {/* Historical Trend Chart */}
-      <section className="dst-panel dst-chart-card" style={{ marginBottom: 14 }}>
-        <h3 className="dst-chart-title" style={{ flexWrap: 'wrap', gap: 10 }}>
-          <span>全球在线人数与房间数趋势</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            {HISTORY_RANGES.map((item) => {
-              const active = historyRange === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  className="dst-tag-pill clickable"
-                  style={
-                    active
-                      ? { borderColor: '#e8be6b', background: '#42301f', color: '#ffd875' }
-                      : undefined
-                  }
-                  onClick={() => setHistoryRange(item.key)}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </h3>
-
-        {historyLoading && (!history || history.points.length === 0) ? (
-          <div
-            style={{
-              height: 240,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#b69f7d',
-              fontSize: 13,
-            }}
-          >
-            正在加载历史趋势数据...
-          </div>
-        ) : !history || history.points.length < 2 ? (
-          <div
-            style={{
-              height: 200,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 6,
-              color: '#b69f7d',
-              fontSize: 13,
-              textAlign: 'center',
-              padding: '0 16px',
-            }}
-          >
-            <div style={{ color: '#e8be6b', fontWeight: 600 }}>
-              历史采样点积累中（当前已记录 {history?.points.length ?? 0} 个采样点）
-            </div>
-            <div>
-              服务端每 {Math.max(1, Math.round((history?.sampleIntervalMs ?? 300000) / 60000))}{' '}
-              分钟自动记录一次全服快照（保留 {history?.retentionDays ?? 7} 天），累计 2 个以上采样点后将自动绘制折线图。
-            </div>
-          </div>
-        ) : (
-          <div style={{ width: '100%', height: 270 }}>
-            <ResponsiveContainer>
-              <ComposedChart
-                data={history.points}
-                margin={{ top: 10, right: 16, left: 4, bottom: 8 }}
-              >
-                <defs>
-                  <linearGradient id="dstPlayersGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#9ee6a1" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#9ee6a1" stopOpacity={0.03} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#3c2b1b" />
-                <XAxis
-                  dataKey="ts"
-                  stroke="#b69f7d"
-                  fontSize={12}
-                  minTickGap={28}
-                  tickFormatter={(v: number) => formatHistoryAxisTime(v, historyRange)}
-                />
-                <YAxis
-                  yAxisId="players"
-                  stroke="#9ee6a1"
-                  fontSize={12}
-                  width={56}
-                />
-                <YAxis
-                  yAxisId="servers"
-                  orientation="right"
-                  stroke="#e8be6b"
-                  fontSize={12}
-                  width={56}
-                />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  itemStyle={TOOLTIP_ITEM_STYLE}
-                  labelStyle={TOOLTIP_LABEL_STYLE}
-                  labelFormatter={(label: number) => formatHistoryTooltipTime(label)}
-                  formatter={(value: number, name: string) => [value.toLocaleString(), name]}
-                />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area
-                  yAxisId="players"
-                  type="monotone"
-                  dataKey="totalPlayers"
-                  name="在线玩家"
-                  stroke="#9ee6a1"
-                  strokeWidth={2}
-                  fill="url(#dstPlayersGradient)"
-                  dot={false}
-                  activeDot={{ r: 4 }}
-                />
-                <Line
-                  yAxisId="servers"
-                  type="monotone"
-                  dataKey="totalServers"
-                  name="在线房间"
-                  stroke="#e8be6b"
-                  strokeWidth={2}
-                  dot={false}
-                  activeDot={{ r: 4 }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        )}
       </section>
 
       {/* Main Charts Grid */}
