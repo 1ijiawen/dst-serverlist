@@ -1,0 +1,2228 @@
+:root {
+  color-scheme: dark;
+  color-scheme: only dark;
+  forced-color-adjust: none;
+
+  /* 1:1 Authentic Don't Starve Together Redux In-Game Palette */
+  --bg-void: #0a0806;
+  --bg-panel: rgba(38, 29, 20, 0.94);
+  --bg-panel-solid: #271e15;
+  --bg-modal: #0c0907;
+  --bg-row: rgba(52, 39, 27, 0.78);
+  --bg-row-alt: rgba(44, 33, 23, 0.78);
+  --bg-row-hover: rgba(74, 55, 36, 0.92);
+  --bg-sub: rgba(18, 13, 9, 0.82);
+
+  --bronze-frame: #7f5d32;
+  --bronze-dark: #4f381c;
+  --gold-parchment: #f0d788;
+  --gold-parchment-deep: #d4aa4f;
+  --gold-bright: #f5de93;
+  --gold-muted: #c29b55;
+
+  --text-cream: #efe4ce;
+  --text-tan: #bfa886;
+  --text-muted: #9c8667;
+  --text-ink: #16100a;
+
+  --accent-fire: #e3792b;
+  --accent-danger: #cf5242;
+  --accent-green: #75bd6e;
+  --accent-blue: #6bc0e6;
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-ui: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(62, 44, 26, 0.16) 0%, rgba(10, 8, 6, 0.72) 75%, rgba(6, 5, 4, 0.94) 100%),
+    url('/dst-assets/ui/bg_spiral.png');
+  background-size: cover;
+  background-position: center center;
+  background-attachment: fixed;
+  color: var(--text-cream);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Authentic DST Slender Gold Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(14, 10, 7, 0.85);
+  border-left: 1px solid rgba(127, 93, 50, 0.35);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ecd387 0%, #b58d42 50%, #8f6b2e 100%);
+  border: 1px solid #2b1e11;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f8e4a0 0%, #d4ab55 100%);
+}
+
+/* Campfire flame animation */
+@keyframes flicker {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(1.06) translateY(-1px); }
+}
+.dst-flame-outer {
+  transform-origin: 32px 48px;
+  animation: flicker 2.2s ease-in-out infinite;
+}
+.dst-flame-inner {
+  transform-origin: 32px 46px;
+  animation: flicker 1.6s ease-in-out infinite reverse;
+}
+
+/* ==================== App Shell & Navbar ==================== */
+.dst-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.dst-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: linear-gradient(180deg, rgba(20, 15, 11, 0.97) 0%, rgba(12, 9, 6, 0.97) 100%);
+  border-bottom: 3px solid var(--bronze-frame);
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.82);
+}
+
+.dst-navbar-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 18px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dst-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  color: var(--text-cream);
+}
+
+.dst-campfire-img {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 160, 48, 0.45));
+}
+
+.dst-brand-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  line-height: 1.1;
+}
+
+.dst-brand-sub {
+  font-size: 11px;
+  color: var(--text-tan);
+  letter-spacing: 0.6px;
+}
+
+/* Authentic Klei Tapered Tabs in Navbar */
+.dst-nav-links {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 100%;
+  padding-top: 12px;
+}
+
+.dst-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 128px;
+  height: 44px;
+  padding: 4px 18px 0;
+  border: none;
+  background-color: transparent;
+  background-image: url('/dst-assets/ui/tab_normal.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--text-tan);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.14s ease, color 0.14s ease, transform 0.12s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.dst-nav-tab:hover:not(.active) {
+  background-image: url('/dst-assets/ui/tab_hover.png');
+  color: var(--text-cream);
+}
+
+.dst-nav-tab.active {
+  background-image: url('/dst-assets/ui/tab_selected.png');
+  color: var(--text-ink);
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
+}
+
+.dst-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dst-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  background: rgba(16, 12, 8, 0.92);
+  border: 1.5px solid var(--bronze-dark);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--text-tan);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.dst-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+}
+
+.dst-live-pill strong {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.dst-token-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--bronze-frame);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #35271a 0%, #22180f 100%);
+  color: var(--text-cream);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dst-token-btn:hover {
+  border-color: var(--gold-parchment);
+  background: linear-gradient(180deg, #473422 0%, #2f2215 100%);
+  color: var(--gold-bright);
+}
+
+/* ==================== Authentic Klei 9-Slice Curly Panels ==================== */
+.dst-main {
+  flex: 1;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+}
+
+.dst-panel {
+  position: relative;
+  background: var(--bg-panel);
+  background-clip: padding-box;
+  border-style: solid;
+  border-width: 15px 22px 12px 22px;
+  border-image-source: url('/dst-assets/ui/frame_rect.png');
+  border-image-slice: 38 60 30 60;
+  border-image-repeat: stretch;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+}
+
+/* Subtle warm-bronze vertical edge rail inside the open-sided Redux panel (matching Screenshot 2) */
+.dst-panel::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0;
+  border-left: 1px solid rgba(127, 93, 50, 0.42);
+  border-right: 1px solid rgba(127, 93, 50, 0.42);
+  pointer-events: none;
+}
+
+/* ==================== Authentic Klei Notched Golden Parchment Buttons ==================== */
+.dst-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 18px;
+  min-height: 36px;
+  border-style: solid;
+  border-width: 7px 18px;
+  border-image-source: url('/dst-assets/ui/btn_long_normal.png');
+  border-image-slice: 20 46 20 46 fill;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: var(--text-ink);
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.45);
+  transition: filter 0.12s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.dst-btn:hover:not(:disabled) {
+  border-image-source: url('/dst-assets/ui/btn_long_hover.png');
+  filter: brightness(1.04);
+}
+
+.dst-btn:active:not(:disabled) {
+  border-image-source: url('/dst-assets/ui/btn_long_down.png');
+  transform: translateY(1px);
+}
+
+.dst-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dst-btn-dark {
+  border-image: none;
+  border: 1.5px solid var(--bronze-frame);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #35271a 0%, #21170f 100%);
+  color: var(--text-cream);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  padding: 6px 12px;
+  min-height: 30px;
+}
+
+.dst-btn-dark:hover:not(:disabled) {
+  border-color: var(--gold-parchment);
+  background: linear-gradient(180deg, #473422 0%, #2d2014 100%);
+  color: var(--gold-bright);
+}
+
+.dst-btn-sm {
+  min-height: 29px;
+  border-width: 5px 14px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+}
+
+.dst-btn-dark.dst-btn-sm {
+  border-width: 1.5px;
+  padding: 4px 10px;
+}
+
+.dst-btn-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  background: url('/dst-assets/ui/btn_square_normal.png') center / 100% 100% no-repeat;
+  color: var(--text-ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s ease;
+}
+
+.dst-btn-square:hover {
+  background-image: url('/dst-assets/ui/btn_square_hover.png');
+}
+
+.dst-btn-square:active {
+  transform: translateY(1px);
+}
+
+.dst-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: url('/dst-assets/ui/btn_square_normal.png') center / 100% 100% no-repeat;
+  color: var(--text-ink);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.dst-icon-btn:hover {
+  background-image: url('/dst-assets/ui/btn_square_hover.png');
+}
+
+.dst-ui-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ==================== Authentic Klei Parchment Input & Radio ==================== */
+.dst-input {
+  width: 100%;
+  padding: 5px 12px;
+  min-height: 34px;
+  border-style: solid;
+  border-width: 5px 12px;
+  border-image-source: url('/dst-assets/ui/textbox_normal.png');
+  border-image-slice: 14 28 14 28 fill;
+  border-image-repeat: stretch;
+  background: transparent;
+  color: var(--text-ink);
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+
+.dst-input::placeholder {
+  color: #7d6748;
+  font-weight: 500;
+}
+
+.dst-input:focus {
+  border-image-source: url('/dst-assets/ui/textbox_focus.png');
+}
+
+.dst-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dst-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-cream);
+  cursor: pointer;
+  user-select: none;
+}
+
+.dst-radio-label input[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: url('/dst-assets/ui/radio_off.png') center / contain no-repeat;
+  cursor: pointer;
+}
+
+.dst-radio-label input[type='radio']:checked {
+  background-image: url('/dst-assets/ui/radio_on.png');
+}
+
+/* ==================== Authentic Klei In-Game Spinner Control ==================== */
+.dst-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dst-spinner-compact {
+  width: auto;
+}
+
+.dst-spinner-arrow {
+  flex-shrink: 0;
+  width: 22px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.dst-spinner-prev {
+  background-image: url('/dst-assets/ui/arrow_left.png');
+}
+.dst-spinner-prev:hover:not(:disabled) {
+  background-image: url('/dst-assets/ui/arrow_left_hover.png');
+  transform: scale(1.08);
+}
+
+.dst-spinner-next {
+  background-image: url('/dst-assets/ui/arrow_right.png');
+}
+.dst-spinner-next:hover:not(:disabled) {
+  background-image: url('/dst-assets/ui/arrow_right_hover.png');
+  transform: scale(1.08);
+}
+
+.dst-spinner-arrow:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.dst-spinner-center {
+  position: relative;
+  flex: 1;
+  min-width: 82px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  background: url('/dst-assets/ui/spinner_normal.png') center / 100% 100% no-repeat;
+  overflow: hidden;
+  transition: filter 0.14s ease;
+}
+
+.dst-spinner-center:hover {
+  background-image: url('/dst-assets/ui/btn_long_normal.png');
+}
+
+.dst-spinner-center:hover .dst-spinner-text {
+  color: var(--text-ink);
+  text-shadow: none;
+}
+
+/* Active (non-default) filter spinner lights up in notched golden parchment — 1:1 Screenshot 2! */
+.dst-spinner.is-active .dst-spinner-center {
+  background-image: url('/dst-assets/ui/btn_long_normal.png');
+}
+
+.dst-spinner.is-active .dst-spinner-text {
+  color: var(--text-ink);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.dst-spinner-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.dst-spinner-native-select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  background: #231910;
+  color: var(--text-cream);
+}
+
+.dst-spinner-native-select option {
+  background: #231910;
+  color: var(--text-cream);
+}
+
+/* ==================== Top Control Bar (Server List) ==================== */
+.dst-top-controls {
+  display: grid;
+  grid-template-columns: 1.35fr 1.25fr 0.75fr;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 6px 8px;
+}
+
+.dst-ctrl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dst-ctrl-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dst-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dst-sort-grid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dst-sort-spinners {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dst-refresh-btn {
+  height: 60px;
+  padding: 4px 16px;
+}
+
+.dst-update-meta {
+  font-size: 12px;
+  color: var(--text-tan);
+  text-align: right;
+  line-height: 1.5;
+}
+
+.dst-update-hint {
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.dst-mobile-filter-btn,
+.dst-mobile-filter-close,
+.dst-mobile-filter-done {
+  display: none;
+}
+
+.dst-filter-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==================== Main 2-Column Server Browser ==================== */
+.dst-browser-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 326px;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.dst-list-panel {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dst-rows-scroll-anchor {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 460px;
+}
+
+.dst-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px 10px;
+  border-bottom: 1.5px solid rgba(127, 93, 50, 0.45);
+}
+
+.dst-panel-heading {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+.dst-pager-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-cream);
+}
+
+.dst-pager-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dst-page-jump {
+  width: 52px;
+  padding: 3px 6px;
+  text-align: center;
+  border-radius: 3px;
+  border: 1px solid var(--bronze-frame);
+  background: rgba(14, 10, 7, 0.85);
+  color: var(--gold-bright);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.dst-count-badge {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-tan);
+}
+
+.dst-count-badge strong {
+  color: var(--gold-bright);
+}
+
+/* ==================== Authentic In-Game Server Rows ==================== */
+.dst-server-rows {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 6px 6px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dst-server-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 86px auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 5px 14px;
+  background-color: var(--bg-row);
+  background-image: url('/dst-assets/ui/row_normal.png');
+  background-size: 100% 100%;
+  border-bottom: 1px solid #160f09;
+  cursor: pointer;
+  transition: filter 0.12s ease;
+  user-select: none;
+}
+
+.dst-server-row:nth-child(even) {
+  background-color: var(--bg-row-alt);
+}
+
+.dst-server-row:hover {
+  background-color: var(--bg-row-hover);
+  background-image: url('/dst-assets/ui/row_hover.png');
+}
+
+.dst-server-row.selected {
+  background-color: transparent;
+  background-image: url('/dst-assets/ui/row_selected.png');
+  background-size: 100% 100%;
+  border-bottom-color: transparent;
+}
+
+.dst-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dst-row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dst-flag-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: help;
+}
+
+.dst-flag {
+  display: inline-block;
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(19, 13, 8, 0.9);
+  background-size: cover;
+}
+
+.dst-flag-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #21170e;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Crisp dark hover tooltip ("中国 江苏扬州 ISP: 联通") */
+.dst-flag-wrap::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  padding: 6px 11px;
+  border-radius: 3px;
+  background: rgba(10, 8, 6, 0.96);
+  border: 1.5px solid var(--bronze-frame);
+  color: var(--text-cream);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.dst-flag-wrap:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dst-server-row:first-child .dst-flag-wrap::after {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translateY(-4px);
+}
+.dst-server-row:first-child .dst-flag-wrap:hover::after {
+  transform: translateY(0);
+}
+
+.dst-geo-inline {
+  color: #dcc28c;
+  font-weight: 600;
+}
+
+.dst-row-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.dst-sprite-emoji {
+  display: inline-block;
+  width: 1.32em;
+  height: 1.32em;
+  margin: 0 2px;
+  vertical-align: -0.24em;
+  background-repeat: no-repeat;
+  image-rendering: -webkit-optimize-contrast;
+  cursor: help;
+}
+
+.dst-row-sub {
+  font-size: 11px;
+  color: var(--text-tan);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dst-row-sub-ip {
+  font-family: var(--font-mono);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== Hand-Drawn In-Game Server Attribute Icons ==================== */
+.dst-row-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.dst-game-icon-tile {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  flex-shrink: 0;
+}
+
+.dst-layers-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dst-layers-tile .dst-game-icon-tile {
+  border: 1.5px solid #0d0906;
+}
+
+.dst-layers-pill {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 15px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: #140e08;
+  border: 1px solid var(--gold-parchment-deep);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 12px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.dst-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  border: 1.5px solid #0d0906;
+  background: #2b2117;
+  color: var(--text-cream);
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.16), 0 1px 3px rgba(0, 0, 0, 0.8);
+  flex-shrink: 0;
+}
+
+.dst-platform-badge {
+  font-family: var(--font-mono);
+  letter-spacing: -0.5px;
+}
+.badge-platform-steam { background: #364552; color: #dbe9f5; }
+.badge-platform-rail { background: #6b522c; color: #fae3a2; }
+.badge-platform-psn { background: #2d3c61; color: #c7d9ff; }
+.badge-platform-switch { background: #6e2d31; color: #ffc7cb; }
+
+.badge-season-autumn { background: #7a4c28; color: #ffd39e; }
+.badge-season-winter { background: #36596e; color: #c9eeff; }
+.badge-season-spring { background: #3f6342; color: #c8f2ca; }
+.badge-season-summer { background: #856527; color: #ffeba3; }
+.badge-season-unknown { background: #473a2c; color: #cfc0a8; }
+
+.badge-mode-survival { background: #395c58; color: #cbf2ee; }
+.badge-mode-endless { background: #38516b; color: #cde5ff; }
+.badge-mode-wilderness { background: #6e4233; color: #ffd2c2; }
+.badge-mode-lavaarena { background: #783028; color: #ffc0b8; }
+.badge-mode-quagmire { background: #533c63; color: #e8d2fc; }
+
+.badge-layers {
+  width: auto;
+  padding: 0 5px;
+  gap: 2px;
+  background: #465441;
+  color: #d6edd0;
+}
+.badge-layers-num {
+  font-size: 10px;
+}
+
+.dst-row-players {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.dst-players-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-cream);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dst-players-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  opacity: 0.9;
+}
+
+.dst-players-text.full {
+  color: #ff9c8a;
+}
+
+.dst-players-text.empty {
+  color: var(--text-tan);
+}
+
+.dst-players-bar {
+  width: 74px;
+  height: 5px;
+  border-radius: 2px;
+  background: #140e09;
+  overflow: hidden;
+  border: 1px solid #4c361e;
+}
+
+.dst-players-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #88bd6f, #f0d788);
+}
+
+.dst-players-fill.full {
+  background: linear-gradient(90deg, #d96b43, #cf4638);
+}
+
+.dst-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-left: 4px;
+  flex-shrink: 0;
+}
+
+.dst-row-action-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  border: 1px solid #725432;
+  background: rgba(24, 17, 11, 0.9);
+  color: #dec79e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.dst-row-action-btn:hover {
+  border-color: var(--gold-parchment);
+  color: var(--gold-bright);
+  background: #3d2c1b;
+}
+
+.dst-row-action-btn.favorited {
+  border-color: var(--gold-parchment-deep);
+  background: rgba(98, 70, 30, 0.65);
+}
+
+.dst-star-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: brightness(1.35);
+}
+
+/* ==================== Filter Sidebar (1:1 Screenshot 2) ==================== */
+.dst-filter-sidebar {
+  padding: 2px 4px 6px;
+}
+
+.dst-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid rgba(127, 93, 50, 0.45);
+}
+
+.dst-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dst-filter-item {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.dst-filter-item .dst-input {
+  min-height: 30px;
+  border-width: 4px 8px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.dst-filter-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-tan);
+  text-align: right;
+}
+
+.dst-filter-divider {
+  height: 1px;
+  background: rgba(127, 93, 50, 0.35);
+  margin: 5px 0;
+}
+
+/* ==================== 1:1 In-Game World Progression Filter ==================== */
+.dst-wp-trigger-btn {
+  width: calc(100% - 50px);
+  margin: 0 25px;
+  height: 28px;
+  border: none;
+  background: url('/dst-assets/ui/spinner_normal.png') center / 100% 100% no-repeat;
+  color: var(--text-cream);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  transition: filter 0.14s ease;
+}
+
+.dst-wp-trigger-btn:hover,
+.dst-wp-trigger-btn.is-active {
+  background-image: url('/dst-assets/ui/btn_long_normal.png');
+  color: var(--text-ink);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+.dst-wp-trigger-btn:hover {
+  filter: brightness(1.06);
+}
+
+.dst-wp-panel {
+  overflow: visible;
+}
+
+.dst-wp-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 12px 10px;
+  border-bottom: 1.5px solid rgba(127, 93, 50, 0.45);
+}
+
+.dst-wp-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dst-wp-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dst-wp-legend-tab {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  align-items: center;
+  justify-items: center;
+  padding: 4px 12px;
+  height: 40px;
+  background: url('/dst-assets/ui/tab_selected.png') center / 100% 100% no-repeat;
+  flex-shrink: 0;
+}
+
+.dst-wp-legend-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.dst-wp-legend-cell img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+}
+
+.dst-wp-rows {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 8px 6px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dst-wp-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  background-color: var(--bg-row);
+  background-image: url('/dst-assets/ui/row_normal.png');
+  background-size: 100% 100%;
+  border-bottom: 1px solid #160f09;
+  transition: filter 0.12s ease;
+}
+
+.dst-wp-row:hover {
+  background-image: url('/dst-assets/ui/row_hover.png');
+}
+
+.dst-wp-icon-stack {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.dst-wp-icon-stack.small {
+  width: 44px;
+  height: 44px;
+}
+
+.dst-wp-layer-bg,
+.dst-wp-layer-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dst-wp-layer-icon {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.dst-wp-layer-stamp {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+.dst-wp-icon-stack.small .dst-wp-layer-stamp {
+  top: -5px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+}
+
+.dst-wp-desc {
+  min-width: 0;
+}
+
+.dst-wp-desc-text {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  line-height: 1.4;
+}
+
+.dst-wp-row.state-must .dst-wp-desc-text {
+  color: #b7f09c;
+}
+
+.dst-wp-row.state-cant .dst-wp-desc-text {
+  color: #f0a899;
+}
+
+.dst-wp-radios {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  align-items: center;
+  justify-items: center;
+  padding-right: 10px;
+}
+
+.dst-wp-radio-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  padding: 0;
+  background: url('/dst-assets/ui/radio_off.png') center / contain no-repeat;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.dst-wp-radio-btn:hover {
+  transform: scale(1.1);
+  filter: brightness(1.15);
+}
+
+.dst-wp-radio-btn.checked {
+  background-image: url('/dst-assets/ui/radio_on.png');
+}
+
+/* Detail Modal World Progression Summary Grid */
+.dst-wp-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dst-wp-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: #1b130c;
+  border: 1px solid #4a3520;
+}
+
+.dst-wp-summary-item.is-done {
+  border-color: #5b8248;
+  background: rgba(65, 102, 52, 0.22);
+}
+
+.dst-wp-summary-item.is-pending {
+  opacity: 0.72;
+}
+
+.dst-wp-summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-cream);
+  line-height: 1.25;
+}
+
+.dst-tip-box {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 3px;
+  background: rgba(14, 10, 7, 0.65);
+  border: 1px solid rgba(127, 93, 50, 0.38);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-tan);
+}
+
+/* ==================== Authentic Klei Curly-Horn Modal (1:1 Screenshot 1) ==================== */
+.dst-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 3, 2, 0.84);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+}
+
+.dst-modal {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #0d0a08;
+  border-style: solid;
+  border-width: 30px 26px 20px 26px;
+  border-image-source: url('/dst-assets/ui/frame_curly.png');
+  border-image-slice: 158 100 78 100;
+  border-image-repeat: stretch;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+  animation: modalIn 0.16s ease-out;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes dstSpin {
+  to { transform: rotate(360deg); }
+}
+
+.dst-spin {
+  animation: dstSpin 0.8s linear infinite;
+}
+
+.dst-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px 12px;
+  border-bottom: 1.5px solid rgba(127, 93, 50, 0.5);
+}
+
+.dst-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dst-modal-title-wrap {
+  min-width: 0;
+}
+
+.dst-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.dst-modal-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 10px 0;
+  border-bottom: 2px solid var(--bronze-frame);
+}
+
+.dst-modal-tab {
+  min-width: 118px;
+  height: 38px;
+  padding: 4px 16px 0;
+  border: none;
+  background-color: transparent;
+  background-image: url('/dst-assets/ui/tab_normal.png');
+  background-size: 100% 100%;
+  color: var(--text-tan);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dst-modal-tab:hover:not(.active) {
+  background-image: url('/dst-assets/ui/tab_hover.png');
+  color: var(--text-cream);
+}
+
+.dst-modal-tab.active {
+  background-image: url('/dst-assets/ui/tab_selected.png');
+  color: var(--text-ink);
+}
+
+.dst-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(24, 18, 13, 0.72);
+}
+
+.dst-connect-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: #140f0a;
+  border: 1.5px solid var(--bronze-frame);
+}
+
+.dst-connect-code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--gold-bright);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.dst-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dst-meta-card {
+  padding: 9px 11px;
+  border-radius: 3px;
+  background: rgba(16, 12, 8, 0.85);
+  border: 1px solid rgba(127, 93, 50, 0.45);
+}
+
+.dst-meta-card-label {
+  font-size: 11px;
+  color: var(--text-tan);
+  margin-bottom: 3px;
+}
+
+.dst-meta-card-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-cream);
+  word-break: break-all;
+}
+
+.dst-detail-split {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 12px;
+}
+
+.dst-sub-box {
+  background: rgba(15, 11, 8, 0.78);
+  border: 1px solid rgba(127, 93, 50, 0.45);
+  border-radius: 3px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dst-sub-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dst-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.dst-tag-pill {
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: #2b2016;
+  border: 1px solid #63492c;
+  color: var(--text-cream);
+  font-size: 12px;
+}
+
+.dst-tag-pill.clickable {
+  cursor: pointer;
+}
+.dst-tag-pill.clickable:hover {
+  border-color: var(--gold-parchment);
+  background: #44311e;
+  color: var(--gold-bright);
+}
+
+.dst-mod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.dst-mod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: #241b12;
+  border: 1px solid #4c3721;
+  font-size: 12.5px;
+}
+
+.dst-mod-name {
+  font-weight: 600;
+  color: var(--text-cream);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dst-player-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dst-player-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 3px;
+  background: #281e14;
+  border: 1px solid #543e25;
+}
+
+.dst-char-portrait {
+  display: inline-block;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  border: 1.5px solid var(--bronze-frame);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.dst-notice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 3px;
+  background: rgba(227, 121, 43, 0.14);
+  border: 1px solid rgba(235, 165, 67, 0.5);
+  color: #f8d8a2;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.dst-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dst-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.dst-table th,
+.dst-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(127, 93, 50, 0.35);
+}
+
+.dst-table th {
+  color: var(--gold-bright);
+  background: rgba(14, 10, 7, 0.65);
+  font-weight: 700;
+}
+
+.dst-world-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dst-world-rule-card {
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: #241a11;
+  border: 1px solid #4e3922;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dst-world-rule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.dst-rule-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dst-rule-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-size: 12px;
+  border: 1px solid #5c452b;
+  background: #18110b;
+}
+
+.dst-rule-key {
+  color: #c7b290;
+}
+
+.dst-rule-val {
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.dst-rule-pill.tone-positive {
+  border-color: #467848;
+  background: rgba(70, 120, 72, 0.18);
+}
+.dst-rule-pill.tone-positive .dst-rule-val {
+  color: #9ee6a1;
+}
+
+.dst-rule-pill.tone-negative {
+  border-color: #8a443c;
+  background: rgba(180, 76, 64, 0.18);
+}
+.dst-rule-pill.tone-negative .dst-rule-val {
+  color: #ffab9e;
+}
+
+/* ==================== Statistics Page ==================== */
+.dst-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dst-kpi-card {
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dst-kpi-label {
+  font-size: 12px;
+  color: var(--text-tan);
+}
+
+.dst-kpi-value {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.dst-kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.dst-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.dst-chart-card {
+  padding: 6px 4px;
+}
+
+.dst-chart-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ==================== Toast & Empty/Loading ==================== */
+.dst-toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dst-toast {
+  padding: 10px 16px;
+  border-radius: 3px;
+  background: #140f0a;
+  border: 2px solid var(--bronze-frame);
+  color: var(--gold-bright);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+  animation: modalIn 0.16s ease-out;
+}
+
+.dst-empty-state {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--text-tan);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.dst-footer {
+  border-top: 2px solid var(--bronze-dark);
+  background: rgba(11, 8, 6, 0.94);
+  padding: 13px 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-tan);
+  line-height: 1.6;
+}
+
+.dst-footer a {
+  color: var(--text-tan);
+  text-decoration: none;
+}
+
+.dst-footer a:hover {
+  color: var(--gold-bright);
+  text-decoration: underline;
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 1180px) {
+  .dst-top-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dst-update-meta {
+    text-align: left;
+  }
+  .dst-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .dst-browser-grid {
+    grid-template-columns: 1fr;
+  }
+  .dst-mobile-filter-btn,
+  .dst-mobile-filter-close {
+    display: inline-flex;
+  }
+  .dst-mobile-filter-done {
+    display: flex;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .dst-filter-sidebar {
+    display: none;
+    order: -1;
+  }
+  .dst-filter-sidebar.mobile-open {
+    display: block;
+  }
+  .dst-rows-scroll-anchor {
+    position: static;
+    min-height: 0;
+  }
+  .dst-server-rows,
+  .dst-wp-rows {
+    position: static;
+    max-height: none;
+    min-height: 280px;
+    overflow-y: visible;
+  }
+  .dst-charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .dst-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dst-detail-split {
+    grid-template-columns: 1fr;
+  }
+  .dst-player-list {
+    grid-template-columns: 1fr;
+  }
+  .dst-live-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .dst-navbar-inner {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 12px 0;
+    gap: 8px;
+  }
+  .dst-brand {
+    gap: 8px;
+    min-width: 0;
+  }
+  .dst-campfire-img {
+    width: 30px;
+    height: 30px;
+  }
+  .dst-brand-title {
+    font-size: 16px;
+  }
+  .dst-brand-sub {
+    display: none;
+  }
+  .dst-nav-right {
+    margin-left: auto;
+  }
+  .dst-token-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .dst-nav-links {
+    order: 3;
+    width: 100%;
+    height: auto;
+    padding-top: 2px;
+    gap: 4px;
+  }
+  .dst-nav-tab {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 4px 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 680px) {
+  .dst-main {
+    padding: 10px 8px 20px;
+  }
+  .dst-panel {
+    border-width: 12px 10px 11px 10px;
+  }
+  .dst-top-controls {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 4px 4px;
+    margin-bottom: 10px;
+  }
+  .dst-radio-group {
+    gap: 10px;
+  }
+  .dst-radio-label {
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .dst-sort-grid {
+    align-items: stretch;
+  }
+  .dst-refresh-btn {
+    height: auto;
+    min-height: 44px;
+    padding: 4px 12px;
+  }
+  .dst-update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-size: 11.5px;
+  }
+  .dst-update-hint {
+    margin-top: 0;
+    white-space: normal;
+  }
+
+  .dst-list-header {
+    padding: 4px 4px 8px;
+    gap: 8px;
+  }
+  .dst-panel-heading {
+    width: 100%;
+    font-size: 15px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .dst-count-badge {
+    font-size: 11.5px;
+  }
+  .dst-pager-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dst-server-rows {
+    padding: 4px 2px;
+    gap: 5px;
+  }
+  .dst-server-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 7px 10px;
+    padding: 8px 10px;
+    min-height: auto;
+    background-image: none;
+    background-color: #291f15;
+    border: 1px solid rgba(127, 93, 50, 0.42);
+    border-radius: 4px;
+  }
+  .dst-server-row:nth-child(even) {
+    background-color: #231a12;
+  }
+  .dst-server-row:hover {
+    background-image: none;
+    background-color: #36281b;
+  }
+  .dst-server-row.selected {
+    background-image: none;
+    background-color: #3a2b1c;
+    border-color: var(--gold-parchment-deep);
+  }
+  .dst-row-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dst-row-name {
+    font-size: 13.5px;
+  }
+  .dst-row-players {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 3px;
+  }
+  .dst-players-text {
+    font-size: 12px;
+  }
+  .dst-players-bar {
+    width: 60px;
+  }
+  .dst-row-badges {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .dst-game-icon-tile {
+    width: 24px;
+    height: 24px;
+  }
+  .dst-row-actions {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 6px;
+    padding-left: 0;
+  }
+  .dst-row-action-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Mobile World Progression Picker */
+  .dst-wp-header {
+    padding: 4px 4px 8px;
+    gap: 8px;
+  }
+  .dst-wp-legend-tab {
+    margin-left: auto;
+    grid-template-columns: repeat(3, 38px);
+    height: 34px;
+    padding: 2px 8px;
+  }
+  .dst-wp-legend-cell img {
+    width: 20px;
+    height: 20px;
+  }
+  .dst-wp-row {
+    gap: 10px;
+    padding: 8px 8px;
+    background-image: none;
+    background-color: #291f15;
+    border: 1px solid rgba(127, 93, 50, 0.42);
+    border-radius: 4px;
+  }
+  .dst-wp-row:hover {
+    background-image: none;
+    background-color: #36281b;
+  }
+  .dst-wp-icon-stack {
+    width: 46px;
+    height: 46px;
+  }
+  .dst-wp-layer-stamp {
+    width: 19px;
+    height: 19px;
+    top: -5px;
+    right: -5px;
+  }
+  .dst-wp-desc-text {
+    font-size: 12.5px;
+  }
+  .dst-wp-radios {
+    grid-template-columns: repeat(3, 38px);
+    padding-right: 0;
+  }
+  .dst-wp-radio-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .dst-wp-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dst-filter-item {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .dst-filter-label {
+    font-size: 12px;
+  }
+
+  /* Modal Mobile Fit */
+  .dst-modal-backdrop {
+    padding: 22px 6px 10px;
+  }
+  .dst-modal {
+    border-width: 18px 12px 14px 12px;
+    max-height: 92vh;
+  }
+  .dst-modal-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 2px 4px 10px;
+    gap: 8px;
+  }
+  .dst-modal-title {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .dst-modal-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .dst-modal-tabs {
+    padding: 6px 2px 0;
+    gap: 4px;
+  }
+  .dst-modal-tab {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 6px;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .dst-modal-body {
+    padding: 10px 4px 4px;
+    gap: 10px;
+  }
+  .dst-connect-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .dst-connect-code {
+    font-size: 11.5px;
+    word-break: break-all;
+  }
+
+  /* Stats & API Mobile Fit */
+  .dst-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .dst-kpi-value {
+    font-size: 20px;
+  }
+  .dst-charts-grid {
+    gap: 10px;
+  }
+  .dst-chart-title {
+    font-size: 14.5px;
+  }
+  .dst-table {
+    font-size: 12px;
+  }
+  .dst-table th,
+  .dst-table td {
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  .dst-toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    align-items: center;
+  }
+  .dst-toast {
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .dst-meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .dst-page-jump {
+    width: 44px;
+  }
+  .dst-pager-group .dst-spinner.compact {
+    width: 82px;
+  }
+}
