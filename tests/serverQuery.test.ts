@@ -87,6 +87,49 @@ describe('serverQuery', () => {
     );
   });
 
+  it('matches favoritesOnly via favoriteSessions and favoriteEndpoints while ignoring loopback endpoints', () => {
+    const list = [
+      makeServer({
+        rowId: 'r-new-id',
+        session: 'sess-abc',
+        addr: '127.0.0.1',
+        port: 10999,
+      }),
+      makeServer({
+        rowId: 'r-by-ep',
+        session: 'sess-other',
+        addr: '8.8.4.4',
+        port: 11000,
+      }),
+      makeServer({
+        rowId: 'r-loopback',
+        session: 'sess-none',
+        addr: '127.0.0.1',
+        port: 10999,
+      }),
+    ];
+
+    const matchedBySession = filterServers(list, {
+      favoritesOnly: 'true',
+      favoriteIds: 'r-old-id',
+      favoriteSessions: 'sess-abc',
+    });
+    assert.deepEqual(
+      matchedBySession.map((s) => s.rowId),
+      ['r-new-id']
+    );
+
+    const matchedByEndpoint = filterServers(list, {
+      favoritesOnly: 'true',
+      favoriteIds: 'r-missing',
+      favoriteEndpoints: '8.8.4.4:11000,127.0.0.1:10999',
+    });
+    assert.deepEqual(
+      matchedByEndpoint.map((s) => s.rowId),
+      ['r-by-ep']
+    );
+  });
+
   it('sorts deterministically using rowId tie-breaker and handles sort=none', () => {
     const list = [
       makeServer({ rowId: 'r-b', name: 'B服', connected: 5, maxconnections: 6 }),

@@ -165,4 +165,6 @@ export interface ServerQueryParams {
   isp?: string;
   favoritesOnly?: boolean;
   favoriteIds?: string[];
+  favoriteSessions?: string[];
+  favoriteEndpoints?: string[];
 }

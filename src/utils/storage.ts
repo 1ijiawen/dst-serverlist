@@ -1,14 +1,7 @@
+import type { FavoriteServerEntry } from '../../shared/favorites';
 import type { WorldProgressionFilterMap } from '../../shared/worldProgression';
 
-export interface FavoriteServerEntry {
-  rowId: string;
-  name: string;
-  addr: string;
-  port: number;
-  region: string;
-  platformName: string;
-  addedAt: number;
-}
+export type { FavoriteServerEntry };
 
 export interface FilterState {
   search: string;

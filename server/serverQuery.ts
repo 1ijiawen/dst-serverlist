@@ -1,4 +1,5 @@
 import type express from 'express';
+import { normalizeFavoriteEndpoint } from '../shared/favorites.js';
 import type { DstServerSummary } from '../shared/types.js';
 import {
   matchesWorldProgressionMask,
@@ -6,6 +7,17 @@ import {
 } from '../shared/worldProgression.js';
 
 const zhCollator = new Intl.Collator('zh-CN');
+
+function parseCsvSet(raw: unknown): Set<string> {
+  const str = String(raw ?? '').trim();
+  if (!str) return new Set();
+  return new Set(
+    str
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+}
 
 function compareRowId(a: DstServerSummary, b: DstServerSummary): number {
   return a.rowId < b.rowId ? -1 : a.rowId > b.rowId ? 1 : 0;
@@ -102,15 +114,25 @@ export function filterServers(
   const city = String(query.city ?? '').trim().toLowerCase();
   const isp = String(query.isp ?? '').trim().toLowerCase();
   const favoritesOnly = String(query.favoritesOnly ?? '') === 'true';
-  const favoriteIdsRaw = String(query.favoriteIds ?? '').trim();
-  const favoriteSet =
-    favoritesOnly && favoriteIdsRaw
-      ? new Set(favoriteIdsRaw.split(',').map((s) => s.trim()).filter(Boolean))
-      : null;
+  const favoriteIds = favoritesOnly ? parseCsvSet(query.favoriteIds) : null;
+  const favoriteSessions = favoritesOnly ? parseCsvSet(query.favoriteSessions) : null;
+  const favoriteEndpoints = favoritesOnly
+    ? new Set(
+        Array.from(parseCsvSet(query.favoriteEndpoints)).map((ep) => ep.toLowerCase())
+      )
+    : null;
+  const hasAnyFavoriteCriteria = Boolean(
+    favoriteIds?.size || favoriteSessions?.size || favoriteEndpoints?.size
+  );
 
   return all.filter((s) => {
     if (favoritesOnly) {
-      if (!favoriteSet || !favoriteSet.has(s.rowId)) return false;
+      if (!hasAnyFavoriteCriteria) return false;
+      const matchesId = Boolean(favoriteIds?.has(s.rowId));
+      const matchesSession = Boolean(s.session && favoriteSessions?.has(s.session));
+      const ep = normalizeFavoriteEndpoint(s.addr, s.port);
+      const matchesEndpoint = Boolean(ep && favoriteEndpoints?.has(ep));
+      if (!matchesId && !matchesSession && !matchesEndpoint) return false;
     }
 
     if (search) {

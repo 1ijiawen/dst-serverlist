@@ -1056,6 +1056,52 @@ body {
   background: rgba(98, 70, 30, 0.65);
 }
 
+.dst-row-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dst-row-action-btn:disabled:hover {
+  border-color: #725432;
+  color: #dec79e;
+  background: rgba(24, 17, 11, 0.9);
+}
+
+.dst-offline-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(164, 126, 72, 0.45);
+  border-radius: 3px;
+  background: rgba(20, 14, 9, 0.72);
+}
+
+.dst-offline-section-title {
+  font-size: 12px;
+  color: var(--text-tan);
+}
+
+.dst-server-row.offline {
+  opacity: 0.76;
+  cursor: default;
+}
+
+.dst-offline-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(154, 126, 86, 0.45);
+  background: rgba(34, 24, 15, 0.9);
+  color: var(--text-tan);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .dst-star-img {
   width: 18px;
   height: 18px;

@@ -1,12 +1,19 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Copy, Info, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Copy, Info, RefreshCw, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import type { DstServerSummary, ServerListResponse } from '../../shared/types';
+import {
+  buildFavoriteQueryParams,
+  findMatchingFavorite,
+  isFavoriteServerMatch,
+  normalizeFavoriteEndpoint,
+} from '../../shared/favorites';
 import { serializeWorldProgressionFilter } from '../../shared/worldProgression';
 import {
   buildConnectCommand,
   FILTER_OPTIONS,
   formatGeoTooltip,
   formatTime,
+  REGION_META,
 } from '../utils/dstMeta';
 import {
   DEFAULT_FILTER_STATE,
@@ -33,6 +40,9 @@ interface ServerListPageProps {
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
   favorites: FavoriteServerEntry[];
   onToggleFavorite: (server: DstServerSummary) => void;
+  onRemoveFavorite: (fav: FavoriteServerEntry) => void;
+  onRemoveOfflineFavorites: (list: FavoriteServerEntry[]) => void;
+  onReconcileFavorites: (servers: DstServerSummary[]) => void;
   onOpenDetail: (server: DstServerSummary) => void;
   onGlobalStatsUpdate: (totalServers: number, totalPlayers: number) => void;
   onToast: (msg: string) => void;
@@ -43,6 +53,9 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
   setFilters,
   favorites,
   onToggleFavorite,
+  onRemoveFavorite,
+  onRemoveOfflineFavorites,
+  onReconcileFavorites,
   onOpenDetail,
   onGlobalStatsUpdate,
   onToast,
@@ -92,7 +105,12 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
     setIspInput(filters.isp);
   }, [filters.search, filters.ip, filters.country, filters.city, filters.isp]);
 
-  const favoriteIdsKey = favorites.map((f) => f.rowId).join(',');
+  const favoriteQueryPayload = useMemo(() => buildFavoriteQueryParams(favorites), [favorites]);
+  const activeFavoriteIds = filters.favoritesOnly ? favoriteQueryPayload.favoriteIds : '';
+  const activeFavoriteSessions = filters.favoritesOnly ? favoriteQueryPayload.favoriteSessions : '';
+  const activeFavoriteEndpoints = filters.favoritesOnly
+    ? favoriteQueryPayload.favoriteEndpoints
+    : '';
 
   const fetchServers = useCallback(
     async (targetPage: number, forceRefresh = false) => {
@@ -132,7 +150,13 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
         }
         if (filters.favoritesOnly) {
           params.set('favoritesOnly', 'true');
-          params.set('favoriteIds', favoriteIdsKey);
+          params.set('favoriteIds', activeFavoriteIds);
+          if (activeFavoriteSessions) {
+            params.set('favoriteSessions', activeFavoriteSessions);
+          }
+          if (activeFavoriteEndpoints) {
+            params.set('favoriteEndpoints', activeFavoriteEndpoints);
+          }
         }
         if (forceRefresh) {
           params.set('refresh', '1');
@@ -146,6 +170,7 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
         setResp(json);
         setPage(json.page);
         onGlobalStatsUpdate(json.total, json.totalPlayers);
+        onReconcileFavorites(json.data);
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
         setError((err as Error).message || '加载服务器列表失败');
@@ -153,7 +178,14 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
         setLoading(false);
       }
     },
-    [filters, favoriteIdsKey, onGlobalStatsUpdate]
+    [
+      filters,
+      activeFavoriteIds,
+      activeFavoriteSessions,
+      activeFavoriteEndpoints,
+      onGlobalStatsUpdate,
+      onReconcileFavorites,
+    ]
   );
 
   useEffect(() => {
@@ -189,7 +221,10 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
     onToast('过滤器已重置为默认状态');
   };
 
-  const handleCopyConnect = async (e: React.MouseEvent, server: DstServerSummary) => {
+  const handleCopyConnect = async (
+    e: React.MouseEvent,
+    server: Pick<DstServerSummary, 'addr' | 'port'>
+  ) => {
     e.stopPropagation();
     const cmd = buildConnectCommand(server.addr, server.port);
     const ok = await copyToClipboard(cmd);
@@ -207,7 +242,29 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
 
   const totalPages = resp?.totalPages ?? 1;
   const servers = resp?.data ?? [];
-  const favoriteSet = new Set(favorites.map((f) => f.rowId));
+  const hasExtraFilters = [
+    filters.region !== 'all',
+    filters.intent !== 'all',
+    filters.mode !== 'all',
+    filters.season !== 'all',
+    filters.platform !== 'all',
+    filters.pvp !== 'all',
+    filters.mods !== 'all',
+    filters.password !== 'all',
+    filters.hostType !== 'all',
+    filters.population !== 'all',
+    filters.worldLayers !== 'all',
+    wpActiveCount > 0,
+    Boolean(filters.search.trim()),
+    Boolean(filters.ip.trim()),
+    Boolean(filters.country.trim()),
+    Boolean(filters.city.trim()),
+    Boolean(filters.isp.trim()),
+  ].some(Boolean);
+  const offlineFavorites =
+    filters.favoritesOnly && !loading && !error && resp && !hasExtraFilters && resp.totalPages === 1
+      ? favorites.filter((fav) => !servers.some((srv) => isFavoriteServerMatch(fav, srv)))
+      : [];
 
   return (
     <div>
@@ -335,9 +392,19 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
               <span>{filters.favoritesOnly ? '我的收藏服务器' : '全球服务器列表'}</span>
               {resp && (
                 <span className="dst-count-badge">
-                  显示 <strong>{resp.filteredTotal.toLocaleString()}</strong> /{' '}
-                  {(filters.favoritesOnly ? favorites.length : resp.total).toLocaleString()} · 匹配人数{' '}
-                  <strong>{resp.filteredPlayers.toLocaleString()}</strong>
+                  {filters.favoritesOnly ? (
+                    <>
+                      在线 <strong>{resp.filteredTotal.toLocaleString()}</strong> / 收藏{' '}
+                      {favorites.length.toLocaleString()} · 匹配人数{' '}
+                      <strong>{resp.filteredPlayers.toLocaleString()}</strong>
+                    </>
+                  ) : (
+                    <>
+                      显示 <strong>{resp.filteredTotal.toLocaleString()}</strong> /{' '}
+                      {resp.total.toLocaleString()} · 匹配人数{' '}
+                      <strong>{resp.filteredPlayers.toLocaleString()}</strong>
+                    </>
+                  )}
                 </span>
               )}
             </div>
@@ -421,27 +488,41 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
               </div>
             )}
 
-            {!error && !loading && servers.length === 0 && (
+            {!error && !loading && servers.length === 0 && offlineFavorites.length === 0 && (
               <div className="dst-empty-state">
                 <div style={{ fontSize: 15, color: '#e8be6b', fontWeight: 700 }}>
-                  {filters.favoritesOnly
-                    ? '暂无在线的收藏服务器'
+                  {filters.favoritesOnly && favorites.length === 0
+                    ? '还没有收藏任何服务器'
+                    : filters.favoritesOnly
+                    ? '当前筛选条件下没有匹配的在线收藏服务器'
                     : '没有符合当前筛选条件的服务器'}
                 </div>
                 <div style={{ fontSize: 12.5 }}>
-                  {filters.favoritesOnly
+                  {filters.favoritesOnly && favorites.length === 0
                     ? '点击任意服务器右侧的星标即可加入收藏。'
+                    : filters.favoritesOnly
+                    ? '尝试放宽部分筛选条件或点击下方按钮重置。'
                     : '尝试放宽部分筛选条件或点击右侧的“重置”按钮。'}
                 </div>
-                <button type="button" className="dst-btn dst-btn-sm" onClick={handleResetFilters}>
-                  重置全部过滤器
-                </button>
+                {filters.favoritesOnly && favorites.length === 0 ? (
+                  <button
+                    type="button"
+                    className="dst-btn dst-btn-sm"
+                    onClick={() => updateFilter('favoritesOnly', false)}
+                  >
+                    返回全部服务器
+                  </button>
+                ) : (
+                  <button type="button" className="dst-btn dst-btn-sm" onClick={handleResetFilters}>
+                    重置全部过滤器
+                  </button>
+                )}
               </div>
             )}
 
             {servers.map((server) => {
               const isSelected = selectedRowId === server.rowId;
-              const isFav = favoriteSet.has(server.rowId);
+              const isFav = Boolean(findMatchingFavorite(favorites, server));
               const isFull =
                 server.maxconnections > 0 && server.connected >= server.maxconnections;
               const ratio =
@@ -553,6 +634,110 @@ export const ServerListPage: React.FC<ServerListPageProps> = ({
                 </div>
               );
             })}
+
+            {offlineFavorites.length > 0 && (
+              <>
+                <div className="dst-offline-section-bar">
+                  <span className="dst-offline-section-title">
+                    离线或未找到的收藏 ({offlineFavorites.length}) · 服务器可能已关闭或更换了地址
+                  </span>
+                  <button
+                    type="button"
+                    className="dst-btn dst-btn-dark dst-btn-sm"
+                    onClick={() => onRemoveOfflineFavorites(offlineFavorites)}
+                  >
+                    <Trash2 size={13} />
+                    清理离线收藏
+                  </button>
+                </div>
+
+                {offlineFavorites.map((fav) => {
+                  const directEndpoint = normalizeFavoriteEndpoint(fav.addr, fav.port);
+                  const regionLabel = REGION_META[fav.region]?.short || fav.region;
+                  return (
+                    <div
+                      key={`offline-${fav.rowId}-${fav.addedAt}`}
+                      className="dst-server-row offline"
+                    >
+                      <div className="dst-row-main">
+                        <div className="dst-row-name-line">
+                          <span className="dst-row-name">
+                            <DstText text={fav.name} />
+                          </span>
+                        </div>
+                        {(regionLabel || directEndpoint) && (
+                          <div className="dst-row-sub">
+                            {regionLabel && <span>{regionLabel}</span>}
+                            {directEndpoint && (
+                              <span className="dst-row-sub-ip">{directEndpoint}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="dst-row-badges">
+                        {fav.platformName && <PlatformBadge platformName={fav.platformName} />}
+                        <span className="dst-offline-pill">离线 / 未在线</span>
+                      </div>
+
+                      <div className="dst-row-players">
+                        <div className="dst-players-text empty">
+                          <span>离线</span>
+                        </div>
+                      </div>
+
+                      <div className="dst-row-actions">
+                        <button
+                          type="button"
+                          className="dst-row-action-btn favorited"
+                          onClick={() => onRemoveFavorite(fav)}
+                          title="取消收藏"
+                        >
+                          <img
+                            src="/dst-assets/ui/star_on.png"
+                            alt="已收藏"
+                            className="dst-star-img"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className="dst-row-action-btn"
+                          disabled={!directEndpoint}
+                          onClick={(e) => handleCopyConnect(e, fav)}
+                          title={
+                            directEndpoint
+                              ? `一键复制直连指令: ${buildConnectCommand(fav.addr, fav.port)}`
+                              : '该服务器无公网直连地址'
+                          }
+                        >
+                          <Copy size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="dst-row-action-btn"
+                          onClick={() => {
+                            setPage(1);
+                            setSearchInput(fav.name);
+                            setIpInput('');
+                            setCountryInput('');
+                            setCityInput('');
+                            setIspInput('');
+                            setFilters({
+                              ...DEFAULT_FILTER_STATE,
+                              searchType: 'name',
+                              search: fav.name,
+                            });
+                          }}
+                          title="按房名在全服列表中查找"
+                        >
+                          <Search size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
             </div>
           </div>
         </section>
