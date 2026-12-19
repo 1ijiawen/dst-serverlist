@@ -8,9 +8,19 @@ import type {
 import { parseDayData, parseModsInfo, parsePlayersLua, parseWorldgen } from './luaParser.js';
 import { lookupServerGeo } from './geoIp.js';
 import { decodeWorldStateTags } from '../shared/worldProgression.js';
+import {
+  computeLatestVersions,
+  getServerVersionStatus,
+  parseBuildsJson,
+  type KleiBuildsSnapshot,
+  type LatestVersionInfo,
+} from '../shared/versionStatus.js';
 
 const DEFAULT_CDN_BASE = 'https://lobby-v2-cdn.klei.com';
 const DEFAULT_DETAIL_URL_TEMPLATE = 'https://lobby-v2-{region}.klei.com/lobby/read';
+const DEFAULT_BUILDS_URL = 'https://s3.amazonaws.com/dstbuilds/builds.json';
+const BUILDS_CACHE_TTL_MS = 10 * 60 * 1000;
+const BUILDS_RETRY_COOLDOWN_MS = 60 * 1000;
 const DEFAULT_REGIONS = ['ap-east-1', 'ap-southeast-1', 'us-east-1', 'eu-central-1'];
 export const PLATFORMS = ['Steam', 'Rail', 'PSN', 'XBone', 'Switch'] as const;
 const MAX_DETAIL_CACHE_SIZE = 2000;
@@ -19,6 +29,7 @@ export interface KleiClientOptions {
   cdnBase?: string;
   lobbyProxyTemplate?: string;
   detailUrlTemplate?: string;
+  buildsUrl?: string;
   fetchImpl?: typeof fetch;
   onRefresh?: (stats: ServerStatsResponse) => void;
 }
@@ -227,6 +238,16 @@ export class KleiServerCache {
   private partitionCache = new Map<string, DstServerSummary[]>();
   private totalPlayers = 0;
   private statsSnapshot: ServerStatsResponse | null = null;
+  private buildsSnapshot: KleiBuildsSnapshot | null = null;
+  private buildsFetchedAt = 0;
+  private buildsAttemptedAt = 0;
+  private latestVersionInfo: LatestVersionInfo = {
+    globalLatest: null,
+    betaVersion: null,
+    byPlatform: {},
+    source: 'live-servers',
+    updatedAt: 0,
+  };
   private updatedAt = 0;
   private isRefreshing = false;
   private refreshPromise: Promise<void> | null = null;
@@ -243,6 +264,7 @@ export class KleiServerCache {
   private readonly cdnBase: string;
   private readonly lobbyProxyTemplate: string;
   private readonly detailUrlTemplate: string;
+  private readonly buildsUrl: string;
   private readonly fetchImpl: typeof fetch;
   private readonly onRefresh?: (stats: ServerStatsResponse) => void;
 
@@ -266,12 +288,23 @@ export class KleiServerCache {
       process.env.KLEI_DETAIL_URL_TEMPLATE ??
       DEFAULT_DETAIL_URL_TEMPLATE
     ).trim() || DEFAULT_DETAIL_URL_TEMPLATE;
+    this.buildsUrl = (
+      options.buildsUrl !== undefined
+        ? options.buildsUrl
+        : process.env.KLEI_BUILDS_URL !== undefined
+          ? process.env.KLEI_BUILDS_URL
+          : DEFAULT_BUILDS_URL
+    ).trim();
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.onRefresh = options.onRefresh;
   }
 
   getUpdatedAt(): number {
     return this.updatedAt;
+  }
+
+  getLatestVersions(): LatestVersionInfo {
+    return this.latestVersionInfo;
   }
 
   getServersSync(): DstServerSummary[] {
@@ -314,11 +347,37 @@ export class KleiServerCache {
     return this.servers;
   }
 
+  private async refreshBuildsIfNeeded(): Promise<void> {
+    if (!this.buildsUrl) return;
+    const now = Date.now();
+    if (this.buildsSnapshot && now - this.buildsFetchedAt < BUILDS_CACHE_TTL_MS) {
+      return;
+    }
+    if (now - this.buildsAttemptedAt < BUILDS_RETRY_COOLDOWN_MS) {
+      return;
+    }
+    this.buildsAttemptedAt = now;
+    try {
+      const res = await fetchJsonGz<unknown>(this.fetchImpl, this.buildsUrl, 5000);
+      if (res.ok) {
+        const parsed = parseBuildsJson(res.data);
+        if (parsed.release !== null || parsed.beta !== null) {
+          this.buildsSnapshot = parsed;
+          this.buildsFetchedAt = Date.now();
+        }
+      }
+    } catch (err) {
+      console.warn('[KleiBuilds] Refresh failed:', (err as Error).message);
+    }
+  }
+
   async refreshAll(): Promise<void> {
     if (this.isRefreshing) return;
     this.isRefreshing = true;
     const start = Date.now();
     try {
+      const buildsTask = this.refreshBuildsIfNeeded();
+
       // Refresh active regions list
       const capRes = await fetchJsonGz<{ LobbyRegions?: Array<{ Region: string }> }>(
         this.fetchImpl,
@@ -406,14 +465,17 @@ export class KleiServerCache {
       }
 
       if (dedup.size > 0 || (succeededPartitions > 0 && failedPartitions === 0)) {
+        await buildsTask;
         const list = Array.from(dedup.values());
         let playersSum = 0;
         for (const s of list) playersSum += s.connected;
 
+        const updatedAt = Date.now();
         this.servers = list;
         this.byRowId = dedup;
         this.totalPlayers = playersSum;
-        this.updatedAt = Date.now();
+        this.updatedAt = updatedAt;
+        this.latestVersionInfo = computeLatestVersions(list, this.buildsSnapshot, updatedAt);
         this.statsSnapshot = this.computeStats();
 
         console.log(
@@ -457,6 +519,19 @@ export class KleiServerCache {
     this.detailCache.set(cacheKey, entry);
   }
 
+  private attachVersionStatus(detail: DstServerDetail): DstServerDetail {
+    const { status, latestVersion } = getServerVersionStatus(
+      detail.v,
+      detail.platformName,
+      this.latestVersionInfo
+    );
+    return {
+      ...detail,
+      versionStatus: status,
+      latestVersion,
+    };
+  }
+
   async getServerDetail(
     rowId: string,
     regionHint?: string,
@@ -475,18 +550,19 @@ export class KleiServerCache {
       if (!forceRefresh && cached.expiresAt > now) {
         this.detailCache.delete(cacheKey);
         this.detailCache.set(cacheKey, cached);
-        return cached.detail;
+        return this.attachVersionStatus(cached.detail);
       }
       if (forceRefresh && now - cached.fetchedAt < this.minDetailForceRefreshMs) {
         this.detailCache.delete(cacheKey);
         this.detailCache.set(cacheKey, cached);
-        return cached.detail;
+        return this.attachVersionStatus(cached.detail);
       }
     }
 
     const existingInFlight = this.detailInFlight.get(cacheKey);
     if (existingInFlight) {
-      return existingInFlight;
+      const detail = await existingInFlight;
+      return detail ? this.attachVersionStatus(detail) : null;
     }
 
     const task = this.fetchServerDetailUncached(
@@ -502,7 +578,8 @@ export class KleiServerCache {
     });
 
     this.detailInFlight.set(cacheKey, task);
-    return task;
+    const detail = await task;
+    return detail ? this.attachVersionStatus(detail) : null;
   }
 
   private async fetchServerDetailUncached(
@@ -563,6 +640,7 @@ export class KleiServerCache {
                   ? rawDetail.maxconnections
                   : base.maxconnections,
               season: rawDetail.season ? String(rawDetail.season).toLowerCase() : base.season,
+              v: typeof rawDetail.v === 'number' && rawDetail.v > 0 ? rawDetail.v : base.v,
               serverpaused:
                 typeof rawDetail.serverpaused === 'boolean'
                   ? rawDetail.serverpaused
@@ -752,6 +830,7 @@ export class KleiServerCache {
         { key: 'multi', label: '多层世界 (3+层)', servers: multiLayer },
       ],
       playerDistribution: popBuckets,
+      latestVersions: this.latestVersionInfo,
     };
   }
 }

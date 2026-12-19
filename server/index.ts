@@ -97,6 +97,7 @@ app.get('/api/servers', async (req, res) => {
       pageSize,
       totalPages,
       hasKleiToken: Boolean(process.env.KLEI_TOKEN?.trim()),
+      latestVersions: cache.getLatestVersions(),
       data,
     };
     res.json(payload);

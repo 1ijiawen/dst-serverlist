@@ -400,14 +400,27 @@ export const StatsPage: React.FC<StatsPageProps> = ({ onClickTag, onToast }) => 
             活跃游戏版本 TOP 5
           </h4>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {stats.byVersion.slice(0, 5).map((v) => (
-              <div key={v.version} className="dst-meta-card" style={{ minWidth: 118 }}>
-                <div className="dst-meta-card-label">v{v.version}</div>
-                <div className="dst-meta-card-val">
-                  {v.servers.toLocaleString()} 房 · {v.players.toLocaleString()} 人
+            {stats.byVersion.slice(0, 5).map((v) => {
+              const vNum = Number(v.version);
+              const isLatest = Boolean(
+                stats.latestVersions?.globalLatest && vNum === stats.latestVersions.globalLatest
+              );
+              const isBeta = Boolean(
+                stats.latestVersions?.betaVersion && vNum === stats.latestVersions.betaVersion
+              );
+              return (
+                <div key={v.version} className="dst-meta-card" style={{ minWidth: 118 }}>
+                  <div className="dst-meta-card-label dst-version-val">
+                    <span>v{v.version}</span>
+                    {isLatest && <span className="dst-version-badge latest">最新</span>}
+                    {isBeta && <span className="dst-version-badge beta">测试版</span>}
+                  </div>
+                  <div className="dst-meta-card-val">
+                    {v.servers.toLocaleString()} 房 · {v.players.toLocaleString()} 人
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

@@ -1,3 +1,7 @@
+import type { LatestVersionInfo, VersionStatus } from './versionStatus.js';
+
+export type { LatestVersionInfo, VersionStatus };
+
 export interface SecondaryShard {
   id: string;
   addr: string;
@@ -95,6 +99,8 @@ export interface DstServerDetail extends DstServerSummary {
   worldConfigs: DstWorldShardConfig[];
   detailSource: 'klei-lobby-read' | 'cdn-fallback';
   detailNotice?: string;
+  latestVersion?: number | null;
+  versionStatus?: VersionStatus;
 }
 
 export interface ServerListResponse {
@@ -108,6 +114,7 @@ export interface ServerListResponse {
   pageSize: number;
   totalPages: number;
   hasKleiToken: boolean;
+  latestVersions?: LatestVersionInfo;
   data: DstServerSummary[];
 }
 
@@ -138,6 +145,7 @@ export interface ServerStatsResponse {
   topTags: Array<{ tag: string; count: number }>;
   worldLayers: Array<{ key: string; label: string; servers: number }>;
   playerDistribution: Array<{ bucket: string; servers: number }>;
+  latestVersions?: LatestVersionInfo;
 }
 
 export interface ServerQueryParams {

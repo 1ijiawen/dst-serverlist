@@ -163,4 +163,83 @@ describe('KleiServerCache', () => {
     assert.equal(d2?.players.length, 1);
     assert.equal(d3?.dayData?.day, 12);
   });
+
+  it('fetches builds.json, exposes latestVersions in stats, and attaches versionStatus to details', async () => {
+    const buildsUrl = 'https://example.test/builds.json';
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url === buildsUrl) {
+        return new Response(
+          JSON.stringify({
+            release: ['768700', 768736],
+            updatebeta: ['768800'],
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.endsWith('/regioncapabilities-v2.json')) {
+        return new Response(JSON.stringify({ LobbyRegions: [{ Region: 'ap-east-1' }] }), {
+          status: 200,
+        });
+      }
+      if (url.endsWith('/ap-east-1-Steam.json.gz')) {
+        return new Response(
+          JSON.stringify({
+            GET: [
+              {
+                __rowId: 'row-latest',
+                name: 'Latest Server',
+                __addr: '1.1.1.1',
+                port: 10999,
+                v: 768736,
+                platform: 1,
+              },
+              {
+                __rowId: 'row-old',
+                name: 'Outdated Server',
+                __addr: '1.1.1.2',
+                port: 10999,
+                v: 768700,
+                platform: 1,
+              },
+              {
+                __rowId: 'row-beta',
+                name: 'Beta Server',
+                __addr: '1.1.1.3',
+                port: 10999,
+                v: 768800,
+                platform: 1,
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ GET: [] }), { status: 200 });
+    };
+
+    const cache = new KleiServerCache(45_000, 20_000, {
+      fetchImpl: mockFetch,
+      buildsUrl,
+    });
+    await cache.refreshAll();
+
+    const latestVersions = cache.getLatestVersions();
+    assert.equal(latestVersions.source, 'hybrid');
+    assert.equal(latestVersions.globalLatest, 768736);
+    assert.equal(latestVersions.betaVersion, 768800);
+    assert.deepEqual(cache.getStats().latestVersions, latestVersions);
+
+    const dLatest = await cache.getServerDetail('row-latest', 'ap-east-1');
+    assert.equal(dLatest?.versionStatus, 'latest');
+    assert.equal(dLatest?.latestVersion, 768736);
+
+    const dOld = await cache.getServerDetail('row-old', 'ap-east-1');
+    assert.equal(dOld?.versionStatus, 'outdated');
+    assert.equal(dOld?.latestVersion, 768736);
+
+    const dBeta = await cache.getServerDetail('row-beta', 'ap-east-1');
+    assert.equal(dBeta?.versionStatus, 'beta');
+    assert.equal(dBeta?.latestVersion, 768736);
+  });
 });

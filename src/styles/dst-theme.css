@@ -1067,41 +1067,6 @@ body {
   background: rgba(24, 17, 11, 0.9);
 }
 
-.dst-offline-section-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  border: 1px dashed rgba(164, 126, 72, 0.45);
-  border-radius: 3px;
-  background: rgba(20, 14, 9, 0.72);
-}
-
-.dst-offline-section-title {
-  font-size: 12px;
-  color: var(--text-tan);
-}
-
-.dst-server-row.offline {
-  opacity: 0.76;
-  cursor: default;
-}
-
-.dst-offline-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 2px;
-  border: 1px solid rgba(154, 126, 86, 0.45);
-  background: rgba(34, 24, 15, 0.9);
-  color: var(--text-tan);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .dst-star-img {
   width: 18px;
   height: 18px;
@@ -1564,6 +1529,42 @@ body {
   font-weight: 700;
   color: var(--text-cream);
   word-break: break-all;
+}
+
+.dst-version-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dst-version-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.dst-version-badge.latest {
+  background: rgba(34, 139, 74, 0.28);
+  border: 1px solid rgba(94, 214, 132, 0.55);
+  color: #8ef0a8;
+}
+
+.dst-version-badge.outdated {
+  background: rgba(196, 86, 48, 0.24);
+  border: 1px solid rgba(235, 134, 92, 0.55);
+  color: #ffb394;
+}
+
+.dst-version-badge.beta {
+  background: rgba(68, 126, 204, 0.24);
+  border: 1px solid rgba(124, 180, 255, 0.52);
+  color: #a7d1ff;
 }
 
 .dst-detail-split {

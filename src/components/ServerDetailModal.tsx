@@ -8,6 +8,11 @@ import {
   X,
 } from 'lucide-react';
 import type { DstServerDetail, DstServerSummary } from '../../shared/types';
+import {
+  getServerVersionStatus,
+  type LatestVersionInfo,
+  type VersionStatus,
+} from '../../shared/versionStatus';
 import { WORLD_PROGRESSION_ITEMS } from '../../shared/worldProgression';
 import { copyToClipboard } from '../utils/clipboard';
 import {
@@ -32,6 +37,7 @@ import {
 interface ServerDetailModalProps {
   server: DstServerSummary;
   isFavorite: boolean;
+  latestVersions?: LatestVersionInfo | null;
   onToggleFavorite: (server: DstServerSummary) => void;
   onClose: () => void;
   onFilterByTag: (tag: string) => void;
@@ -43,6 +49,7 @@ type DetailTab = 'overview' | 'players' | 'world';
 export const ServerDetailModal: React.FC<ServerDetailModalProps> = ({
   server,
   isFavorite,
+  latestVersions,
   onToggleFavorite,
   onClose,
   onFilterByTag,
@@ -118,6 +125,16 @@ export const ServerDetailModal: React.FC<ServerDetailModalProps> = ({
   const totalSeasonDays = active.dayData
     ? active.dayData.daysElapsedInSeason + active.dayData.daysLeftInSeason
     : 0;
+  const fallbackVersionCheck = getServerVersionStatus(
+    active.v,
+    active.platformName,
+    latestVersions
+  );
+  const versionStatus: VersionStatus =
+    detail?.versionStatus && detail.versionStatus !== 'unknown'
+      ? detail.versionStatus
+      : fallbackVersionCheck.status;
+  const latestVersion = detail?.latestVersion ?? fallbackVersionCheck.latestVersion;
 
   const copyText = async (text: string, label: string) => {
     const ok = await copyToClipboard(text);
@@ -267,7 +284,41 @@ export const ServerDetailModal: React.FC<ServerDetailModalProps> = ({
               <div className="dst-meta-grid">
                 <div className="dst-meta-card">
                   <div className="dst-meta-card-label">游戏版本</div>
-                  <div className="dst-meta-card-val">v{active.v || '未知'}</div>
+                  <div className="dst-meta-card-val dst-version-val">
+                    <span>v{active.v || '未知'}</span>
+                    {versionStatus === 'latest' && (
+                      <span
+                        className="dst-version-badge latest"
+                        title={`已是 ${PLATFORM_LABELS[active.platformName] ?? active.platformName} 最新版本`}
+                      >
+                        最新
+                      </span>
+                    )}
+                    {versionStatus === 'outdated' && (
+                      <span
+                        className="dst-version-badge outdated"
+                        title={
+                          latestVersion
+                            ? `当前 ${PLATFORM_LABELS[active.platformName] ?? active.platformName} 最新版本为 v${latestVersion}`
+                            : '低于当前最新版本'
+                        }
+                      >
+                        旧版本
+                      </span>
+                    )}
+                    {versionStatus === 'beta' && (
+                      <span
+                        className="dst-version-badge beta"
+                        title={
+                          latestVersion
+                            ? `高于当前正式版 v${latestVersion}（测试分支）`
+                            : '测试分支版本'
+                        }
+                      >
+                        测试版
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="dst-meta-card">
                   <div className="dst-meta-card-label">游戏模式</div>

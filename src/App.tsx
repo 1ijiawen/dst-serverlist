@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import type { DstServerSummary } from '../shared/types';
+import type { DstServerSummary, LatestVersionInfo } from '../shared/types';
 import {
   findMatchingFavorite,
   isFavoriteServerMatch,
@@ -32,6 +32,7 @@ export const App: React.FC = () => {
 
   const [totalServers, setTotalServers] = useState(0);
   const [totalPlayers, setTotalPlayers] = useState(0);
+  const [latestVersions, setLatestVersions] = useState<LatestVersionInfo | null>(null);
 
   const [detailServer, setDetailServer] = useState<DstServerSummary | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -45,9 +46,12 @@ export const App: React.FC = () => {
   }, []);
 
   const handleGlobalStatsUpdate = useCallback(
-    (servers: number, players: number) => {
+    (servers: number, players: number, versions?: LatestVersionInfo) => {
       setTotalServers(servers);
       setTotalPlayers(players);
+      if (versions) {
+        setLatestVersions(versions);
+      }
     },
     []
   );
@@ -80,34 +84,6 @@ export const App: React.FC = () => {
         saveFavorites(next);
         return next;
       });
-    },
-    [pushToast]
-  );
-
-  const handleRemoveFavorite = useCallback(
-    (fav: FavoriteServerEntry) => {
-      setFavorites((prev) => {
-        const next = prev.filter(
-          (f) => !(f.rowId === fav.rowId && f.addedAt === fav.addedAt)
-        );
-        saveFavorites(next);
-        return next;
-      });
-      pushToast(`已取消收藏：${fav.name}`);
-    },
-    [pushToast]
-  );
-
-  const handleRemoveOfflineFavorites = useCallback(
-    (offlineList: FavoriteServerEntry[]) => {
-      if (offlineList.length === 0) return;
-      const removeIds = new Set(offlineList.map((f) => f.rowId));
-      setFavorites((prev) => {
-        const next = prev.filter((f) => !removeIds.has(f.rowId));
-        saveFavorites(next);
-        return next;
-      });
-      pushToast(`已清理 ${offlineList.length} 条离线收藏`);
     },
     [pushToast]
   );
@@ -168,8 +144,6 @@ export const App: React.FC = () => {
             setFilters={setFilters}
             favorites={favorites}
             onToggleFavorite={handleToggleFavorite}
-            onRemoveFavorite={handleRemoveFavorite}
-            onRemoveOfflineFavorites={handleRemoveOfflineFavorites}
             onReconcileFavorites={handleReconcileFavorites}
             onOpenDetail={(s) => setDetailServer(s)}
             onGlobalStatsUpdate={handleGlobalStatsUpdate}
@@ -200,6 +174,7 @@ export const App: React.FC = () => {
         <ServerDetailModal
           server={detailServer}
           isFavorite={Boolean(findMatchingFavorite(favorites, detailServer))}
+          latestVersions={latestVersions}
           onToggleFavorite={handleToggleFavorite}
           onClose={() => setDetailServer(null)}
           onFilterByTag={handleFilterByTag}
